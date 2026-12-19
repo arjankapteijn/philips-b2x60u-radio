@@ -16,6 +16,8 @@ radio-knobs.service:/etc/systemd/system/radio-knobs.service
 pipewire-radio.conf:/etc/pipewire/pipewire.conf.d/radio.conf
 wireplumber-radio.conf:/etc/wireplumber/wireplumber.conf.d/radio.conf
 timesyncd-cloudflare.conf:/etc/systemd/timesyncd.conf.d/10-cloudflare.conf
+unattended-upgrades.conf:/etc/apt/apt.conf.d/52unattended-upgrades-radio
+apt-daily-upgrade-radio.conf:/etc/systemd/system/apt-daily-upgrade.timer.d/radio.conf
 soloist.service:/home/pi/.config/systemd/user/soloist.service
 soloist-update.sh:/usr/local/bin/soloist-update
 soloist-update.service:/home/pi/.config/systemd/user/soloist-update.service

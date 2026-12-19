@@ -20,6 +20,12 @@ sudo apt-get install -y -q --no-install-recommends python3-libgpiod python3-webs
 # Soloist talks PipeWire directly
 sudo apt-get install -y -q --no-install-recommends pipewire wireplumber
 
+echo "== Automatic updates (also from the Raspberry Pi archive), reboot at 04:00 if needed"
+sudo apt-get install -y -q unattended-upgrades
+sudo install -m 644 unattended-upgrades.conf /etc/apt/apt.conf.d/52unattended-upgrades-radio
+sudo install -D -m 644 apt-daily-upgrade-radio.conf /etc/systemd/system/apt-daily-upgrade.timer.d/radio.conf
+sudo systemctl daemon-reload
+
 echo "== HiFiBerry DAC in $CONFIG_TXT"
 sudo sed -i -e 's/^dtparam=audio=on/#dtparam=audio=on/' "$CONFIG_TXT"
 grep -q '^dtparam=audio=off' "$CONFIG_TXT" || echo 'dtparam=audio=off' | sudo tee -a "$CONFIG_TXT" >/dev/null

@@ -74,6 +74,7 @@ Soloist, PipeWire and the update timer run as **user services** of `pi`, and `lo
 - **The key stays out of git.** It lives only in `~/.config/soloist/soloist.env` (mode 600). Soloist takes the key as a command-line argument, so `ps` shows it to local users.
 - **Builds expire.** Each Soloist build stops working 90 days after its build date (exit code 10). `soloist-update.timer` runs every Monday night: it downloads the latest build from Spotify and restarts Soloist when the version changes. Spotify's terms forbid redistributing the binary, so it isn't in this repo.
 - **Clock sync:** the Pi has no battery-backed clock. With a clock that is far off, Spotify rejects the login (`login failed: make sure --api-key is valid`) and Soloist doesn't retry. To prevent that, `soloist.service` waits up to 3 minutes for timesyncd before it starts. The knobs do nothing until then. `timesyncd-cloudflare.conf` speeds this up: timesyncd tries once at ~11 s, before WiFi is up, and is not told when NetworkManager brings the network up, so it waited its default 30 s `ConnectionRetrySec` (sync at ~42–50 s). The drop-in sets that to 3 s and uses `time.cloudflare.com` (answers in under 10 ms; the Debian pool once timed out over IPv6).
+- **System updates:** unattended-upgrades installs updates every night around 03:00, also from the Raspberry Pi archive (`unattended-upgrades.conf`): Debian's default skips it, and that is where the kernel, firmware and the Pi's own builds of libc6, openssl, PipeWire and NetworkManager come from. When an update needs a reboot, the Pi reboots at 04:00. Soloist never resumes by itself after a restart: it comes back paused, no longer the active device, at volume 40 (its `--initial-volume` default); the next left press starts the last favourite.
 
 ```bash
 soloist ctl status
@@ -94,5 +95,7 @@ journalctl -u radio-knobs -f
 | `soloist-update.service`, `.timer` | `~/.config/systemd/user/` |
 | `pipewire-radio.conf` | `/etc/pipewire/pipewire.conf.d/radio.conf` |
 | `wireplumber-radio.conf` | `/etc/wireplumber/wireplumber.conf.d/radio.conf` |
+| `unattended-upgrades.conf` | `/etc/apt/apt.conf.d/52unattended-upgrades-radio` |
+| `apt-daily-upgrade-radio.conf` | `/etc/systemd/system/apt-daily-upgrade.timer.d/radio.conf` |
 | `install.sh` | installs all of the above |
 | `sync-from-pi.sh` | copies the live files from the radio back into the repo (no key, login or favourites) |
