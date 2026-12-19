@@ -390,8 +390,10 @@ def main():
             # Not playing here: start the last used favourite
             play_favourite(current_index())
         elif player.get("status") == "paused":
-            player.command("play")
+            log.info("resume")
+            player.command("play")  # Soloist has no "resume"; play without a uri resumes
         else:
+            log.info("pause")
             player.command("pause")
 
     def next_favourite():
